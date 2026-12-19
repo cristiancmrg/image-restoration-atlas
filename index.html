@@ -69,14 +69,14 @@
     <div class="flow-top">
       <div><div class="kicker"><span></span> Leitura de cima para baixo</div>
         <h2>O caminho de cada quadro</h2></div>
-      <div class="flow-nav"><a href="#entradas">Capturas</a><a href="#especialistas">Especialistas</a><a href="#fusao">Fusão</a><a href="#ordem">Resultado</a></div>
+      <div class="flow-nav" id="flowNav"></div>
     </div>
     <div id="flow" aria-busy="false"></div>
     <div class="flow-credit">Diagramas de Cristian Camargo Filho · Recortes das publicações em português sob <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Imagens de microscopia e mapas derivados do FMD sob <a href="#fontes">CC BY-SA 4.0</a>.</div>
   </details>
   <dialog id="paperZoom" aria-labelledby="paperName">
     <div><b id="paperName"></b><button id="paperSize">Tamanho original</button><button id="paperClose">Fechar ×</button></div>
-    <div id="paperScroll" tabindex="0"><img alt=""></div>
+    <div id="paperScroll" tabindex="0"></div>
   </dialog>
   <div class="readout" id="readout"></div>
   <div id="live" role="status" aria-live="polite">Carregando medições…</div>

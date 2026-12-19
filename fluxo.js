@@ -26,9 +26,10 @@ function createFlow({$,slotFor,pixel,id,load,inspect}){
       '<img src="'+file+'.png" alt="'+alt+'" width="1806" height="'+h+'"><span>Ampliar ↗</span></button></div>'
   }
   function zoom(file){
-    const [source,,,alt]=diagrams[file],img=$('paperScroll').firstElementChild
+    const [source,,,alt]=diagrams[file],img=new Image()
     $('paperName').textContent=source
     img.src=file+'.png';img.alt=alt
+    $('paperScroll').replaceChildren(img)
     dialog.showModal()
     resize(innerWidth<760)
     $('paperClose').focus()
@@ -148,6 +149,7 @@ function createFlow({$,slotFor,pixel,id,load,inspect}){
   function populate(frames,nets){
     const {n,stack,tone}=state
     root.innerHTML=markup(state,frames)
+    $('flowNav').innerHTML='<a href="#entradas">Capturas</a><a href="#especialistas">Especialistas</a><a href="#fusao">Fusão</a><a href="#ordem">Resultado</a>'
     const tables=Array.from(root.querySelectorAll('.flow-scroll'))
     tables.forEach(el=>el.onscroll=()=>{
       for(const other of tables)if(Math.abs(other.scrollLeft-el.scrollLeft)>1)other.scrollLeft=el.scrollLeft
@@ -187,6 +189,7 @@ function createFlow({$,slotFor,pixel,id,load,inspect}){
   const keyOf=(site,n)=>site+'/'+n
   function reset(){
     version++;loaded=null;cells=[];lastPoint='';lastSelection=''
+    $('flowNav').replaceChildren()
     root.classList.remove('flow-single')
     root.replaceChildren()
     root.setAttribute('aria-busy','false')
