@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Explore a restauração de seis exemplos reais de microscopia de fluorescência, da captura à proteção de detalhes.">
+<title>Do ruído ao detalhe · Atlas da restauração</title>
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="resultados.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="logo" href="#inicio"><img src="marca.svg" alt="" width="41" height="41">Atlas da restauração</a>
+  <nav aria-label="Seções"><a href="#inicio">Simulador</a><a href="#resultados">Resultados</a><a href="#fontes">Publicações <i data-i="book"></i></a></nav>
+</div></header>
+<main class="wrap" id="inicio">
+<section class="hero">
+  <div><div class="kicker"><span></span> Microscopia de fluorescência</div>
+  <h1>Do ruído <em>ao detalhe</em></h1>
+  <p>Acompanhe o mesmo ponto da imagem em cada etapa da restauração.</p></div>
+  <div class="switch views" id="views" role="group" aria-label="Modo de leitura">
+    <button data-mode="guide" aria-pressed="true"><i data-i="path"></i>Passo a passo</button>
+    <button data-mode="full" aria-pressed="false"><i data-i="branch"></i>Mapa completo</button>
+  </div>
+</section>
+<noscript>Ative o JavaScript para ver as imagens e as medições.</noscript>
+<div id="error" hidden role="alert"></div>
+<section class="panel lab" aria-label="Simulador de restauração">
+  <div class="tools">
+    <label class="sample"><i data-i="sample"></i><select id="sample" aria-label="Amostra de microscopia"></select></label>
+    <div class="counts"><b>Quadros</b><div id="counts" class="switch" role="group" aria-label="Número de quadros"></div></div>
+    <label class="tone"><input type="checkbox" id="tone" checked><span></span>Realçar contraste</label>
+    <button class="icon" id="reset" title="Restaurar a demonstração" aria-label="Restaurar a demonstração"><i data-i="reset"></i></button>
+  </div>
+  <div id="guided" class="timeline">
+    <button id="play" aria-label="Reproduzir percurso" title="Reproduzir percurso"></button>
+    <div id="steps" role="group" aria-label="Etapas da demonstração"></div>
+    <div class="arrows"><button class="icon back" aria-label="Etapa anterior"><i data-i="left"></i></button><button class="icon next" aria-label="Próxima etapa"><i data-i="right"></i></button></div>
+  </div>
+  <div id="full" hidden>
+    <div class="chapters"><div id="chapters"></div><label><span>Entrada da 011</span><select id="frame" aria-label="Entrada individual ou média"></select></label></div>
+    <div class="mapbox" tabindex="0" aria-label="Grafo da pesquisa. Use a rolagem horizontal para ver as ramificações."><div id="graph"></div></div>
+    <div class="mapline"><button class="icon back" aria-label="Bloco anterior"><i data-i="left"></i></button><select id="jump" aria-label="Ir para uma operação"></select><button class="icon next" aria-label="Próximo bloco"><i data-i="right"></i></button>
+      <small id="mapnotes"></small></div>
+  </div>
+  <div class="desc"><div><span id="tag"></span><h2 id="title"></h2></div><p id="explain" aria-live="polite"></p></div>
+  <div class="tiles" id="tiles" aria-busy="true"></div>
+  <div id="legend"></div>
+  <div class="below">
+    <div class="coord"><i data-i="focus"></i><b id="pos"></b><span>Selecione um ponto nas imagens</span></div>
+    <div class="switch small" id="maps" aria-label="Visualização central" role="group">
+      <button data-view="image" aria-pressed="true">Imagem</button>
+      <button data-view="error">Erro</button>
+      <button data-view="detail">Detalhe</button>
+      <button data-view="split">Antes / depois</button>
+    </div>
+  </div>
+  <div id="wipe" hidden><label>Divisão da comparação <input id="ratio" type="range" min="0" max="100" value="50"></label></div>
+  <div class="deep" id="deep" hidden></div>
+  <details id="reel"><summary>Da captura à saída da 011 <span>Ver quadro a quadro</span></summary>
+    <p>Os valores seguem a posição marcada. Selecione um par para inspecionar a rede nessa captura.</p>
+    <div id="strip"></div>
+  </details>
+  <div class="readout" id="readout"></div>
+  <div id="live" role="status" aria-live="polite">Carregando medições…</div>
+</section>
+<div class="footnote"><span id="acq"></span><button id="link">Copiar link da etapa <i data-i="open"></i></button></div>
+<div id="share" hidden><label for="linkText">Link desta etapa</label> <input id="linkText" readonly><small id="copyState" role="status"></small></div>
+<section id="resultados" class="section">
+  <div class="kicker"><span></span> Comparação de métodos</div>
+  <div class="row"><h2>O que mudou com mais quadros?</h2><select id="scope" aria-label="Grupo da comparação">
+    <option value="site">Recorte em exibição</option><option value="series">Mesma série · 20 campos</option><option value="all">Painel completo · 100 campos</option></select></div>
+  <div class="panel results">
+    <div class="row"><div class="switch" id="metrics" role="group" aria-label="Métrica"></div><button id="download"><i data-i="download"></i>Baixar CSV</button></div>
+    <div id="compare"></div>
+    <p id="metricnote"></p>
+    <details id="raw"><summary>Tabela de todos os métodos</summary><div id="table"></div></details>
+  </div>
+</section>
+<section class="section" id="limite">
+  <div class="kicker"><span></span> Exploração 117 · após o P34</div>
+  <h2>Uma mistura sempre melhora o resultado?</h2>
+  <div class="panel mix">
+    <div><h3>Experimente combinar duas saídas</h3><p>A 112 ajusta a troca entre vizinhos. A 113 usa a mesma força média em todo o recorte. Arraste o controle e observe os dois erros no painel de 100 campos.</p>
+    <div class="mixlabels"><b id="leftw"></b><b id="rightw"></b></div><input id="weight" aria-label="Porcentagem da 113" type="range" min="0" max="100" value="50">
+    <div id="mixcount" class="switch" role="group" aria-label="Quadros da mistura"></div></div>
+    <div><div id="limits"></div><p id="limitcaption"></p></div>
+  </div>
+</section>
+<section class="section" id="rede">
+  <div class="kicker"><span></span> P1 · Origem da rede 011</div><h2>Como foi escolhida a rede?</h2>
+  <div class="panel training"><div><h3>Perda de validação</h3><div id="curve"></div>
+    <label>Época <b id="epochlabel"></b><input aria-label="Época de treinamento" type="range" min="0" max="46" value="32" id="epoch"></label>
+    <div class="key" id="trainkey"></div>
+  </div><div><h3>Testes com imagens sintéticas</h3><select id="cohort" aria-label="Teste sintético"></select>
+    <div id="p1table"></div><p>O controle e a 011 partem da mesma rede. A seleção usou a perda comum na validação. Estes testes têm dados e objetivos diferentes dos exemplos de microscopia.</p></div></div>
+</section>
+<section id="fontes" class="section">
+  <div class="kicker"><span></span> Biblioteca</div><h2>Publicações e dados</h2>
+  <div class="papers">
+  <a class="panel" href="https://doi.org/10.5281/zenodo.25163957" target="_blank" rel="noopener"><b>P1 · v1.1 <i data-i="open"></i></b>
+   <h3>Redução de estruturas espúrias na restauração cega de imagens em tons de cinza</h3><small>10.5281/zenodo.25163957</small></a>
+  <a class="panel" href="https://doi.org/10.5281/zenodo.25397957" target="_blank" rel="noopener"><b>P34 · v1.0 <i data-i="open"></i></b>
+   <h3>Erro médio e preservação de detalhes na restauração de microscopia de fluorescência</h3><small>10.5281/zenodo.25397957</small></a>
+  </div>
+  <div class="notes">
+    <div><h3>O que esta demonstração cobre</h3>
+    <p>O P1 descreve a rede 011. O P34 acompanha as experiências 104–115. A continuação 116–120 é exploratória e reutiliza o painel. A 109 permanece como controle visual. Nenhuma das mudanças 118–120 passou em todos os critérios.</p>
+    <p>Os seis recortes ilustram cinco séries. O 308 foi incluído por uma regressão conhecida. Cada referência combina outras 42 capturas e ainda pode conter ruído e movimento. Ela serve à avaliação. Os resultados agregados usam quatro recortes por campo.</p></div>
+    <div><h3>Como ler os valores</h3>
+    <p>O navegador reproduz medições arquivadas. A rede está congelada. As ativações multicanal aparecem como magnitude quadrática média (RMS). Os mapas de exibição são arredondados. Tabelas e gráficos usam os registros numéricos antes desse arredondamento.</p>
+    <p>As intensidades usam a escala de 0 a 1. Alguns métodos ultrapassam esses limites. O realce só muda a apresentação. Os valores das coordenadas começam em zero. <a href="leitura.html">Ver guia técnico e créditos</a>.</p></div>
+  </div>
+  <div class="credit"><b>Imagens de fluorescência · FMD</b><p>Scott Howard, Varun Mannam, Yide Zhang e Yinhao Zhu, University of Notre Dame. <a href="https://doi.org/10.7274/r0-ed2r-4052">Dados de origem</a>. Recortes, conversão de escala, médias, restaurações e mapas derivados sob <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. O código segue a <a href="LICENSE">PolyForm Noncommercial 1.0.0</a> · <a href="NOTICE">créditos e avisos</a>. Textos e figuras originais dos preprints sob <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p></div>
+</section>
+</main>
+<footer><div class="wrap"><a href="https://orcid.org/0009-0001-9223-3965">Cristian Camargo Filho · ORCID ↗</a><a href="#inicio">Voltar ao início ↑</a></div></footer>
+<script src="leitor.js"></script><script src="dados/atlas.js"></script><script src="estudos.js"></script><script src="resultados.js"></script><script src="atlas.js"></script>
+</body></html>

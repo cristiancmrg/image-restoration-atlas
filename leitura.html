@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<title>Como ler o atlas · Atlas da restauração</title>
+</head>
+<body>
+<header><div class="wrap top"><a class="logo" href="index.html"><img src="marca.svg" alt="" width="41" height="41">Atlas da restauração</a>
+<nav><a href="index.html#fontes">Publicações</a><a href="index.html">← Voltar</a></nav></div></header>
+<main class="wrap guide">
+<div class="kicker"><span></span> Guia de leitura · Edição 1</div>
+<h1>Um ponto, <em>várias etapas</em></h1>
+<p>Comece pelo peixe-zebra com oito quadros. Toque numa estrutura clara e observe o valor nas três imagens. No computador, use as setas depois de selecionar a imagem. O círculo acompanha a mesma coordenada. No ramo reduzido, ele acompanha a célula de 2 × 2 pixels que contém o ponto.</p>
+<div class="panel"><h3>Dois exemplos para experimentar</h3>
+<p><a href="index.html?recorte=81&amp;n=4&amp;etapa=112&amp;mapa=detail&amp;x=27&amp;y=25#inicio">Peixe-zebra · quatro quadros</a>. Alterne entre imagem e detalhe para descobrir onde a troca entre vizinhos ajuda ou atrapalha frente à 109.</p>
+<p><a href="index.html?recorte=308&amp;n=8&amp;etapa=120&amp;modo=full&amp;geral=1&amp;mapa=detail&amp;x=43&amp;y=24#inicio">Cérebro · dois fótons · oito quadros</a>. Compare a 120 com a 119 no recorte 308 e depois em “Painel completo”. Neste caso, o resultado local e a média apontam em direções opostas.</p></div>
+<h2>Da captura à fusão</h2>
+<p>Na demonstração guiada, a rede recebe a média dos quadros escolhidos. Duas redes convolucionais produzem estimativas em paralelo. A regressão ridge combina 17 atributos. A fusão lê seis canais em duas resoluções e soma uma correção à estimativa ridge. A saída da 011 é limitada entre 0 e 1.</p>
+<p>A 104 aplica a rede à média. A 105 restaura primeiro cada quadro e só depois calcula a média. A 106 ajusta o brilho. As versões 107–111 estudam quanto da diferença entre as entradas e a restauração deve voltar à imagem. As versões 112–115 investigam se as diferenças entre vizinhos se repetem. A validação da 115 escolheu peso zero para a supressão adicional.</p>
+<p>No mapa completo, a visão geral sugere uma sequência de leitura. Os grupos mostram as dependências e as alternativas. Os cartões em tom de areia na visão geral indicam a continuação exploratória. Use a faixa “Da captura à saída da 011” para abrir as ativações de um quadro específico. A escolha da entrada individual afeta a inspeção da rede. A partir da 104, vale a contagem de quadros do ensaio arquivado.</p>
+<p>Os canais internos podem ter sinal e escalas diferentes. Quando há vários canais, mostramos a raiz da média dos quadrados dos canais em cada posição. A tabela separada mostra essa mesma medida sobre todas as posições de cada canal. Esses resumos não permitem concluir qual canal causou um erro.</p>
+<h2>O que significa melhorar</h2>
+<p>Quanto menor o erro de intensidade, de gradiente ou de detalhe, melhor a concordância com a referência naquela medida. Para a similaridade estrutural (SSIM), maior é melhor. O detalhe local é a intensidade de um ponto menos a média dos seus quatro vizinhos diretos. A análise inclui os 2.852 centros interiores de cada recorte. O erro de intensidade considera os 3.072 pixels.</p>
+<p>Em “Erro” e “Detalhe”, o verde marca onde o erro quadrático diminuiu em relação à imagem da esquerda. O laranja marca aumento. A tolerância para empate é 10⁻¹⁴. A legenda sob a imagem central mostra sua intensidade de saída. As três referências de comparação dos mapas de detalhe 118–120 são respectivamente 109, 118 e 119.</p>
+<p>Nas camadas de inspeção, as miniaturas e os valores locais vêm de planos de exibição. Guardamos intensidades das reconstruções com passo de 10⁻⁷, valores escalares da rede com passo de 10⁻⁶ e resumos multicanal com passo de 10⁻⁵. Nos mapas de detalhe 118–120, a classificação de ganho ou perda precede o arredondamento. Nos demais mapas locais, mudanças muito pequenas podem ser sensíveis ao arredondamento. Os gráficos de resultados usam medições arquivadas.</p>
+<p>O realce usa um mesmo limite nas imagens de intensidade do recorte, calculado a partir do percentil 99,9 da referência. Desative-o para usar a escala de 0 a 1. A visualização de ativações tem escala própria. O realce não entra na reconstrução nem nos cálculos.</p>
+<h2>A questão que ficou em aberto</h2>
+<p>A 116 testa a metade da correção da 112. A 117 estuda misturas sem produzir outra imagem. O controle deslizante calcula os erros do painel usando as medidas das duas saídas e a distância quadrática entre elas. Uma melhoria média pode coexistir com perdas individuais.</p>
+<p>A 118 protege centros e vizinhos. A 119 reduz as trocas internas do primeiro anel. A 120 parte novamente da 118 e reduz apenas as trocas em que o contraste se repete. O ganho médio frente à 119 não se manteve frente à 118. Seriam necessárias novas aquisições para investigar a generalização.</p>
+<h2>De onde vêm os números</h2>
+<p>Os registros da rede 011 e dos testes sintéticos vêm de <a href="https://doi.org/10.5281/zenodo.25163957">P1 v1.1</a>, figuras 6, 7 e 11, tabelas 4 e 8. O teste independente de 2.880 imagens corresponde à verificação 028. A perda comum foi avaliada em 624 exemplos. O controle atingiu seu mínimo na época 33 e a 011 na época 32.</p>
+<p>As medidas de microscopia estão ligadas a <a href="https://doi.org/10.5281/zenodo.25397957">P34 v1.0</a>, estudos 104–115. Os recortes 1, 81, 161, 241 e 321 são os primeiros das cinco séries. O 308 é o quarto quadrante do campo 17 de dois fótons. Cada série reúne 20 campos. Os quatro recortes de cada campo são agregados antes das médias. As entradas usam as primeiras 1, 2, 4 ou 8 aquisições e compartilham a referência de índices 8 a 49. As contagens são relacionadas entre si. Os recortes são exemplos ilustrativos, sem constituir uma nova validação.</p>
+<p>O atlas reproduz a linha de restauração estudada nas duas publicações e sua continuação até a 120. Os ensaios com outras tarefas, como reconstrução volumétrica, não operam sobre essas mesmas entradas. A reprodução usa imagens de demonstração e cálculos locais. Não há treinamento, envio de imagens, inferência sobre arquivos do visitante ou chamadas a servidores de modelos.</p>
+<h2>Créditos e reutilização</h2>
+<p><a href="https://orcid.org/0009-0001-9223-3965">Cristian Camargo Filho</a> · pesquisador independente. O Codex, da OpenAI, auxiliou na implementação, documentação e verificação do atlas. O código segue a <a href="LICENSE">PolyForm Noncommercial 1.0.0</a> · <a href="NOTICE">créditos e avisos</a>. Os textos e figuras originais dos preprints estão sob <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Para autorizações comerciais que dependam do titular, consulte a <a href="https://zarpyon.com/contact/">Zarpyon</a>.</p>
+<p>Scott Howard, Varun Mannam, Yide Zhang e Yinhao Zhu. <a href="https://doi.org/10.7274/r0-ed2r-4052">Fluorescence Microscopy Denoising (FMD) dataset</a>, University of Notre Dame, 2020. Os recortes, médias, reconstruções, conversões de escala, mapas e planos derivados aqui apresentados são disponibilizados sob a mesma licença <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Mantenha os créditos, a ligação para a licença e a indicação das alterações ao reutilizar.</p>
+<p><a href="index.html">← Voltar ao simulador</a></p>
+</main></body></html>
