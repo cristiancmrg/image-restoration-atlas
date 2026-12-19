@@ -112,17 +112,30 @@ function labels(){
   let desc=id(k).explain
   if(n===1&&id(k).chapter>=3&&k!=='117')desc='Com um quadro não há repetição a medir. As trocas ficam inativas e as saídas 112–116 e 118–120 coincidem com a 109. Selecione dois ou mais quadros.'
   if(k==='mean'&&n===1)desc='Com um quadro, a média é a própria captura. Use o seletor de quadros para observar o efeito de combinar as primeiras imagens.'
+  if(k==='input')desc+=n===1?' Com um quadro, a captura e a entrada são iguais.':frame<0?' Compare a primeira captura com a média que entra na rede.':' Compare a média das capturas com o quadro escolhido para entrar na rede.'
   if(k==='109')desc+=' Peso de '+fmt(params.byCount[counts.indexOf(n)]*100,1)+'%.'
   $('explain').textContent=desc
   const row=examples.find(e=>e[0]===site)
   $('acq').textContent='FMD · '+row[3]+' · campo '+row[4]+' · recorte '+site+' · 64 × 48 px'
 }
+const slotFor=(i,count)=>i>=0?i:count===1?0:8+counts.indexOf(count)
+const flow=createFlow({
+  $,slotFor,pixel,id,load:bundle,
+  inspect(layer,i){
+    stop();mode='full';overview=false
+    if(i!==undefined)frame=i
+    change(layer)
+    $('jump').focus({preventScroll:true})
+    $('full').scrollIntoView({block:'start'})
+  }
+})
 async function change(next){
   k=next;labels()
   const token=++request
   $('tiles').setAttribute('aria-busy','true');$('error').hidden=true;$('live').hidden=false;$('share').hidden=true
   $('live').textContent='Carregando medições…'
-  const slot=frame>=0?frame:n===1?0:8+counts.indexOf(n)
+  const slot=slotFor(frame,n)
+  flow.pending(site,n)
   try{
     const [s,t]=await Promise.all([bundle('s'+site),isNet(k)?bundle('n'+site+'-'+slot):null])
     if(token!==request)return
@@ -188,9 +201,10 @@ function graph(){
   $('graph').className=''
   const ch=id(k).chapter, nodes=keys.filter(key=>id(key).chapter===ch)
   const width=(1+Math.max(...nodes.map(s=>id(s).col)))*167-29
-  const h=(1+Math.max(...nodes.map(s=>id(s).row)))*84-12
+  const bottom=(1+Math.max(...nodes.map(s=>id(s).row)))*84-12
+  let h=bottom,branches=0
   const g=$('graph')
-  g.style.width=width+'px';g.style.height=h+'px'
+  g.style.width=width+'px'
   let links='',cards=''
   for(const key of nodes){
     const {parents,col,row,label}=id(key)
@@ -199,14 +213,24 @@ function graph(){
       if(!nodes.includes(a))continue
       const p=id(a),left=p.col*167+138,top=p.row*84+36
       const spread=l-left
-      const lane=p.row*84+78
-      const path=spread>180?'M'+left+' '+top+' h9 V'+lane+' H'+(l-15)+' V'+(t+36)+' H'+(l-2):
-        'M'+left+' '+top+' C'+(left+15)+' '+top+' '+(l-16)+' '+(t+36)+' '+(l-2)+' '+(t+36)
+      let path
+      if(spread>180&&p.row>row&&!nodes.some(s=>id(s).col===col&&id(s).row>row)){
+        // Bring long branches into the bottom of each target without crossing a card.
+        const lane=bottom+13+branches*11
+        path='M'+(left-46-branches*46)+' '+(top+36)+' V'+lane+' H'+(l+69)+' V'+(t+74)
+        branches++
+        h=Math.max(h,lane+7)
+      }else if(spread>180){
+        const lane=p.row*84+78
+        h=Math.max(h,lane+7)
+        path='M'+left+' '+top+' h9 V'+lane+' H'+(l-15)+' V'+(t+36)+' H'+(l-2)
+      }else path='M'+left+' '+top+' C'+(left+15)+' '+top+' '+(l-16)+' '+(t+36)+' '+(l-2)+' '+(t+36)
       links+='<path d="'+path+'" stroke="'+(k===key?'#097565':'#8ab8af')+'" fill="none" stroke-width="1.7" marker-end="url(#arr)"/>'
     }
     const caption=key==='117'?'Limite do painel':isNet(key)?'011 · '+(data(key)?.channels?'RMS':'1 canal'):ver(key)
     cards+='<button data-key="'+key+'" style="left:'+l+'px;top:'+t+'px" aria-pressed="'+(key===k)+'"><small>'+caption+'</small><b>'+(compact[key]||label)+'</b><span></span></button>'
   }
+  g.style.height=h+'px'
   g.innerHTML='<svg width="'+width+'" height="'+h+'" aria-hidden="true"><defs><marker id="arr" markerWidth="4" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0 0L4 2.5L0 5z" fill="#5d9e92"/></marker></defs>'+links+'</svg>'+cards
   const wrap=g.parentElement
   wrap.scrollLeft=id(k).col*167-(wrap.clientWidth-150)/2
@@ -216,6 +240,7 @@ function before(){
   const parent={mean:'q0',104:'mean',105:'104',106:'105',107:'106',108:'107',109:'108',110:'109',111:'109',
     agreement:'mean',112:'109',113:'112',114:'113',115:'113',116:'109',117:'112',mask:'109',118:'109',links:'mask',119:'118',120:'119'}
   const prev={fixed:'input',mixed:'input',difference:'fixed',ridge:'mixed',output:'ridge',sum:'ridge',skip:'ridge',input:'input'}
+  if(k==='input'&&n>1)return frame<0?'q0':'mean'
   if(isNet(k))return prev[k]||id(k).parents[0]
   return parent[k]
 }
@@ -250,7 +275,7 @@ function render(){
   const current=k==='117'?'113 · Troca uniforme':abbr(k)
   const sub=isNet(k)?frame<0?'Média de '+n:'Quadro '+(frame+1):n+(n===1?' quadro':' quadros')
   planes=[]
-  initTile(0,first,key==='q0'?'1 quadro':sub,beforePlane,old)
+  initTile(0,first,key==='q0'?'1 quadro':key==='mean'&&k==='input'?n+' quadros':sub,beforePlane,old)
   initTile(1,view==='error'?'Erro de intensidade':view==='detail'?'Erro de detalhe':view==='split'?'Antes / depois':current,
     kind==='rms'?'RMS':sub,center,kind)
   initTile(2,'Referência','42 quadros',stack.ref,'image')
@@ -277,6 +302,7 @@ function render(){
   }else $('readout').innerHTML='<p>'+(k==='117'?'Os valores da 117 descrevem o painel de 100 campos.':'Selecione um ponto para acompanhar os valores da entrada, da operação e da referência.')+'</p>'
   inspect()
   if($('reel').open)strip()
+  flow.show({site,n,k,frame,stack,tone:$('tone').checked?scale:1})
   point()
 }
 function high(a,i){return a[i]-(a[i-1]+a[i+1]+a[i-64]+a[i+64])/4}
@@ -350,6 +376,7 @@ function point(){
   if(!planes||!stack)return
   $('share').hidden=true
   $('pos').textContent='x '+num(x)+'   y '+num(y)
+  flow.point(x,y)
   tiles.forEach((tile,j)=>{
     const {plane,type}=planes[j],r=64/plane.w
     const ring=tile.querySelector('i')
@@ -421,7 +448,7 @@ $('link').onclick=async()=>{
   const local=location.protocol==='file:'
   const q=new URLSearchParams({recorte:site,n,etapa:k,modo:mode,entrada:frame,x,y,mapa:view,geral:+overview,
     realce:+$('tone').checked,corte:$('ratio').value})
-  const value=(local?'index.html':location.origin+location.pathname)+'?'+q+'#inicio'
+  const value=(local?'index.html':location.origin+location.pathname)+'?'+q+($('vertical').open?'#vertical':'#inicio')
   $('share').hidden=false;$('linkText').value=value
   let copied=false
   try{await navigator.clipboard.writeText(value);copied=true}catch{}
@@ -443,6 +470,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   $('tone').checked=!!number('realce',1,1)
   $('ratio').value=number('corte',50,100)
   if(['image','error','detail','split'].includes(q.get('mapa')))view=q.get('mapa')
+  flow.start()
   change(k)
 })
 })()

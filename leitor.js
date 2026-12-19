@@ -29,7 +29,11 @@ async function unpack(layout,encoded){
   return out
 }
 function bundle(key){
-  if(cache.has(key))return cache.get(key)
+  if(cache.has(key)){
+    const pending=cache.get(key)
+    cache.delete(key);cache.set(key,pending)
+    return pending
+  }
   if(!/^[sn]\d{1,3}(-\d{1,2})?$/.test(key))throw Error('Amostra inválida')
   const script=document.createElement('script')
   const promise=new Promise((ok,fail)=>{
@@ -38,7 +42,8 @@ function bundle(key){
     script.onerror=()=>fail(Error('Dados ausentes'))
     document.head.appendChild(script)
   }).then(result=>{
-    if(cache.size>8){
+    // One stack, eight captures and a separate network pass for their mean.
+    if(cache.size>10){
       for(const k of cache.keys())if(k!==key&&!requests.has(k)){cache.delete(k);break}
     }
     return result

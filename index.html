@@ -9,6 +9,7 @@
 <link rel="icon" href="marca.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="resultados.css">
+<link rel="stylesheet" href="fluxo.css">
 </head>
 <body>
 <header><div class="wrap top">
@@ -19,7 +20,7 @@
 <section class="hero">
   <div><div class="kicker"><span></span> Microscopia de fluorescência</div>
   <h1>Do ruído <em>ao detalhe</em></h1>
-  <p>Acompanhe o mesmo ponto da imagem em cada etapa da restauração.</p></div>
+  <p>Acompanhe o mesmo ponto da imagem em cada etapa da restauração. <a href="#vertical" id="openFlow">Ver mapa vertical ↓</a></p></div>
   <div class="switch views" id="views" role="group" aria-label="Modo de leitura">
     <button data-mode="guide" aria-pressed="true"><i data-i="path"></i>Passo a passo</button>
     <button data-mode="full" aria-pressed="false"><i data-i="branch"></i>Mapa completo</button>
@@ -63,6 +64,20 @@
     <p>Os valores seguem a posição marcada. Selecione um par para inspecionar a rede nessa captura.</p>
     <div id="strip"></div>
   </details>
+  <details id="vertical">
+    <summary>Mapa vertical da rede 011 <span>Das capturas ao resultado · Diagramas de P1 e P34</span></summary>
+    <div class="flow-top">
+      <div><div class="kicker"><span></span> Leitura de cima para baixo</div>
+        <h2>O caminho de cada quadro</h2></div>
+      <div class="flow-nav"><a href="#entradas">Capturas</a><a href="#especialistas">Especialistas</a><a href="#fusao">Fusão</a><a href="#ordem">Resultado</a></div>
+    </div>
+    <div id="flow" aria-busy="false"></div>
+    <div class="flow-credit">Diagramas de Cristian Camargo Filho · Recortes das publicações em português sob <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Imagens de microscopia e mapas derivados do FMD sob <a href="#fontes">CC BY-SA 4.0</a>.</div>
+  </details>
+  <dialog id="paperZoom" aria-labelledby="paperName">
+    <div><b id="paperName"></b><button id="paperSize">Tamanho original</button><button id="paperClose">Fechar ×</button></div>
+    <div id="paperScroll" tabindex="0"><img alt=""></div>
+  </dialog>
   <div class="readout" id="readout"></div>
   <div id="live" role="status" aria-live="polite">Carregando medições…</div>
 </section>
@@ -117,5 +132,5 @@
 </section>
 </main>
 <footer><div class="wrap"><a href="https://orcid.org/0009-0001-9223-3965">Cristian Camargo Filho · ORCID ↗</a><a href="#inicio">Voltar ao início ↑</a></div></footer>
-<script src="leitor.js"></script><script src="dados/atlas.js"></script><script src="estudos.js"></script><script src="resultados.js"></script><script src="atlas.js"></script>
+<script src="leitor.js"></script><script src="dados/atlas.js"></script><script src="estudos.js"></script><script src="resultados.js"></script><script src="fluxo.js"></script><script src="atlas.js"></script>
 </body></html>

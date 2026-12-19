@@ -8,6 +8,10 @@ Explore as etapas de uma rede de restauração com medições de microscopia de 
 
 Abra `index.html` em um navegador moderno ou sirva a pasta como arquivos estáticos. Comece pela leitura guiada. O modo completo permite comparar etapas, trocar a quantidade de quadros e inspecionar os mapas. As etapas posteriores à 115 são exploratórias e ficam fora do segundo preprint.
 
+[Abrir o mapa vertical com oito capturas](https://cristiancamargo.com/research/image-restoration/atlas/?recorte=308&n=8&modo=full&etapa=input#vertical). No simulador, use **Ver mapa vertical** e escolha uma captura em **Seguir**. Abra os blocos internos para ver o efeito de cada operação. Toque em uma miniatura para inspecionar a mesma entrada no mapa horizontal. Os valores acompanham o ponto marcado nas imagens principais.
+
+Os três diagramas ampliáveis reproduzem a figura 2 de P1 (página 4) e as figuras 1 e 2 de P34 (páginas 2 e 3), recortadas dos PDFs publicados em português. A coluna Média corresponde a uma passagem da rede sobre a média bruta. A 105 calcula a média das saídas individuais. A referência fica separada.
+
 Para incorporar a uma aplicação, fixe a revisão do submódulo no repositório consumidor.
 
 ```sh
